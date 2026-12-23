@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pre-dimensionador Solar</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <h1>Pre-dimensionador fotovoltaico</h1>
+    <p class="sub">Módulo fijo de 500 W (2,27 × 1,13 m) + colocación geométrica sobre el tejado.</p>
+
+    <div class="grid">
+      <div>
+        <label for="consumo">Consumo anual (kWh)</label>
+        <input id="consumo" type="number" min="500" step="100" value="4500" />
+      </div>
+      <div>
+        <label for="precioKwh">Precio medio electricidad (€/kWh)</label>
+        <input id="precioKwh" type="number" min="0.05" step="0.01" value="0.22" />
+      </div>
+      <div class="full">
+        <label for="provincia">Provincia</label>
+        <select id="provincia"></select>
+        <div class="hint" id="infoProvincia">Rendimiento medio de referencia: -</div>
+      </div>
+      <div>
+        <label for="orientacionPanel">Orientación de módulos</label>
+        <select id="orientacionPanel">
+          <option value="vertical" selected>Vertical (retrato)</option>
+          <option value="horizontal">Horizontal (paisaje)</option>
+        </select>
+      </div>
+      <div>
+        <label for="separacion">Separación entre módulos (m)</label>
+        <input id="separacion" type="number" min="0" max="1" step="0.02" value="0.04" />
+      </div>
+    </div>
+
+    <section class="box">
+      <div class="box-header">
+        <h2>1. Dibujar tejado y colocar paneles</h2>
+        <label class="inline-check">
+          <input id="limitarTejado" type="checkbox" />
+          Limitar propuesta a los que caben
+        </label>
+      </div>
+      <p class="hint">Busca la dirección, pulsa “Marcar tejado”, haz clic en las esquinas y pulsa “Cerrar polígono”.</p>
+
+      <div class="bar">
+        <button id="btnDibujar" class="btn-primary" type="button">Marcar tejado</button>
+        <button id="btnDeshacer" class="btn-secondary" type="button">Deshacer punto</button>
+        <button id="btnCerrar" class="btn-secondary" type="button">Cerrar polígono</button>
+        <button id="btnLimpiar" class="btn-secondary" type="button">Borrar</button>
+        <label class="inline-inc">
+          Inclinación (°):
+          <input id="inclinacion" type="number" min="0" max="60" value="20" />
+        </label>
+      </div>
+
+      <div class="map-wrap">
+        <div class="geo-box" role="search">
+          <div class="geo-bar">
+            <input id="geoInput" type="search" autocomplete="off" placeholder="Buscar dirección o vivienda..." />
+            <button id="geoClear" type="button" class="geo-clear" aria-label="Borrar búsqueda" hidden>×</button>
+          </div>
+          <div id="geoResults" class="geo-results"></div>
+          <div id="geoStatus" class="geo-status" aria-live="polite"></div>
+        </div>
+        <div id="map"></div>
+      </div>
+
+      <div class="hint mt-8" id="infoMapa">Sin tejado dibujado: no se ha comprobado cabida física.</div>
+    </section>
+
+    <section class="results" aria-live="polite">
+      <div class="alert" id="alertaCabida"></div>
+      <div class="kpi"><span>Paneles propuestos (500 W)</span><strong id="outPaneles">-</strong></div>
+      <div class="kpi"><span>Cabida real en tejado</span><strong id="outCabida">-</strong></div>
+      <div class="kpi"><span>Potencia pico</span><strong id="outKwp">-</strong></div>
+      <div class="kpi"><span>Producción anual est.</span><strong id="outProd">-</strong></div>
+      <div class="kpi full"><span>Ahorro anual orientativo (60% autoconsumo)</span><strong id="outAhorro">-</strong></div>
+    </section>
+
+    <section class="box">
+      <div class="box-header">
+        <h2>2. Producción vs. consumo estimado por mes (kWh)</h2>
+        <div class="legend">
+          <span><i class="dot dot-prod"></i>Producción</span>
+          <span><i class="dot dot-cons"></i>Consumo</span>
+        </div>
+      </div>
+      <svg id="chartMensual" viewBox="0 0 640 250" role="img" aria-label="Gráfico mensual de producción y consumo"></svg>
+    </section>
+
+    <div class="actions">
+      <button class="btn-primary" id="btnCopiar" type="button">Copiar resumen</button>
+      <button class="btn-secondary" id="btnReset" type="button">Restablecer</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    if (!window.L) {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>');
+    }
+  </script>
+  <script src="js/config.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/roof-map.js"></script>
+  <script src="js/geocoder.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
