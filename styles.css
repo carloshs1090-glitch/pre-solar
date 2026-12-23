@@ -82,7 +82,7 @@ input, select {
 .geo-box {
   position: absolute;
   top: 10px;
-  left: 10px;
+  left: 52px;
   width: min(360px, calc(100% - 64px));
   z-index: 500;
 }
@@ -202,4 +202,9 @@ button {
 
 @media (max-width: 540px) {
   .grid, .results { grid-template-columns: 1fr; }
+  .geo-box {
+    top: 52px;
+    left: 10px;
+    width: calc(100% - 20px);
+  }
 }
